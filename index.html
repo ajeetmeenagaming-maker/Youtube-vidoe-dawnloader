@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YouTube Downloader</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin: 40px; }
+    input { width: 60%; padding: 10px; border-radius: 8px; border: 1px solid #aaa; }
+    button { padding: 10px 20px; background: red; color: #fff; border: none; border-radius: 8px; cursor: pointer; }
+    button:hover { background: darkred; }
+    .card { margin-top: 20px; padding: 20px; border: 1px solid #ddd; border-radius: 10px; }
+    img { width: 250px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h2>🎥 YouTube Video Downloader</h2>
+  <input type="text" id="ytlink" placeholder="Paste YouTube Link here...">
+  <button onclick="getVideo()">Download</button>
+  <div id="result"></div>
+
+  <script>
+    const backendURL = "https://yourapp.onrender.com"; // <-- Replace with your Render backend URL
+
+    function getVideo() {
+      let link = document.getElementById("ytlink").value;
+      if (!link.includes("youtube.com") && !link.includes("youtu.be")) {
+        alert("Enter a valid YouTube URL!");
+        return;
+      }
+
+      let videoId = "";
+      if (link.includes("v=")) {
+        videoId = link.split("v=")[1].split("&")[0];
+      } else {
+        videoId = link.split("/").pop();
+      }
+
+      fetch(`${backendURL}/download?id=${videoId}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.link) {
+            document.getElementById("result").innerHTML = `
+              <div class="card">
+                <h3>${data.title}</h3>
+                <a href="${data.link}" target="_blank">
+                  <button>Download MP3</button>
+                </a>
+              </div>`;
+          } else {
+            document.getElementById("result").innerHTML = "<p>❌ Video not found!</p>";
+          }
+        })
+        .catch(() => {
+          document.getElementById("result").innerHTML = "<p>⚠️ Server Error!</p>";
+        });
+    }
+  </script>
+</body>
+</html>
